@@ -234,73 +234,88 @@ HTML_TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
 <style>
+  :root {
+    --bg: #090b0f;
+    --panel: #10141b;
+    --panel-2: #161b24;
+    --border: #222936;
+    --border-hi: #344054;
+    --text: #e2e8f0;
+    --muted: #8b95a7;
+    --accent: #38bdf8;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0c0c0c; color: #d4d4d4; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; height: 100vh; display: flex; flex-direction: column; }
-  header { background: #0c0c0c; border-bottom: 1px solid #222; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .tabs { display: flex; gap: 4px; }
-  button { background: #161616; color: #aaa; border: 1px solid #2a2a2a; padding: 4px 10px; font: inherit; cursor: pointer; }
-  button:hover { color: #fff; border-color: #444; }
+  body { background: var(--bg); color: var(--text); font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; height: 100vh; display: flex; flex-direction: column; }
+  header { background: rgba(9, 11, 15, 0.94); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .brand { font-weight: 700; color: #fff; margin-right: 4px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  button, select, a.nav { background: var(--panel); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; transition: all .12s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+  button:hover, select:hover, a.nav:hover { color: #fff; border-color: var(--border-hi); background: var(--panel-2); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
-  button.active { background: #e5e5e5; color: #0c0c0c; border-color: #e5e5e5; }
+  button.active { background: #e2e8f0; color: #090b0f; border-color: #e2e8f0; font-weight: 600; }
   button.danger { color: #f87171; border-color: #4a2020; }
   button.danger:hover:not(:disabled) { background: #3b1616; color: #fecaca; border-color: #7f1d1d; }
-  .db-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+  .db-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; }
   .spacer { flex: 1; }
-  #meta { color: #666; font-size: 12px; }
+  #meta { color: var(--muted); font-size: 12px; }
   .layout { flex: 1; display: flex; min-height: 0; }
-  aside { width: 240px; border-right: 1px solid #222; overflow-y: auto; padding: 10px; flex-shrink: 0; }
-  input[type=text], textarea { background: #141414; color: #e5e5e5; border: 1px solid #2a2a2a; padding: 5px 8px; font: inherit; width: 100%; }
-  input[type=text]:focus, textarea:focus { outline: none; border-color: #555; }
+  aside { width: 250px; border-right: 1px solid var(--border); overflow-y: auto; padding: 10px; flex-shrink: 0; background: #0c0f15; }
+  input[type=text], textarea { background: var(--panel); color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font: inherit; width: 100%; }
+  input[type=text]:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
   #tableFilter { margin-bottom: 8px; }
-  .titem { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; cursor: pointer; color: #aaa; border-left: 2px solid transparent; }
-  .titem:hover { background: #161616; color: #fff; }
-  .titem.active { background: #1b1b1b; color: #fff; border-left-color: #60a5fa; }
-  .tcount { color: #666; font-size: 12px; }
+  .titem { display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 5px; cursor: pointer; color: var(--muted); border-left: 2px solid transparent; }
+  .titem:hover { background: var(--panel-2); color: #fff; }
+  .titem.active { background: #1a2230; color: #fff; border-left-color: var(--accent); }
+  .tcount { color: #64748b; font-size: 11.5px; }
   main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .sql-box { border-bottom: 1px solid #222; padding: 10px 14px; background: #101010; display: none; }
+  .sql-box { border-bottom: 1px solid var(--border); padding: 10px 14px; background: #0c0f15; display: none; }
   .sql-box.open { display: block; }
   .sql-box textarea { min-height: 76px; resize: vertical; margin-bottom: 8px; }
   .sql-actions { display: flex; gap: 10px; align-items: center; }
-  #sqlInfo { color: #888; font-size: 12px; }
-  .toolbar { padding: 8px 14px; border-bottom: 1px solid #1b1b1b; display: flex; gap: 8px; align-items: center; font-size: 12px; color: #888; flex-wrap: wrap; }
+  #sqlInfo { color: var(--muted); font-size: 12px; }
+  .toolbar { padding: 8px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; background: var(--bg); }
+  #rowFilter { width: 180px; padding: 4px 8px; font-size: 12px; }
   .grid-wrap { flex: 1; overflow: auto; }
   table { border-collapse: collapse; width: 100%; font-size: 12px; }
-  th, td { border-bottom: 1px solid #181818; border-right: 1px solid #181818; padding: 6px 10px; text-align: left; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  th, td { border-bottom: 1px solid #161b24; border-right: 1px solid #161b24; padding: 6px 10px; text-align: left; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   th.chk, td.chk { width: 32px; max-width: 32px; text-align: center; padding: 6px 4px; cursor: default; }
-  th { position: sticky; top: 0; background: #121212; color: #bbb; font-weight: 600; border-bottom: 1px solid #262626; cursor: pointer; user-select: none; z-index: 2; }
-  th:hover { color: #fff; background: #191919; }
+  th { position: sticky; top: 0; background: #11151d; color: #cbd5e1; font-weight: 600; border-bottom: 1px solid var(--border-hi); cursor: pointer; user-select: none; z-index: 2; }
+  th:hover { color: #fff; background: #19202c; }
   td { cursor: pointer; }
-  tr:hover td { background: #15181c; }
-  tr.selected td { background: #1b2432; }
-  .v-null { color: #555; font-style: italic; }
+  tr:hover td { background: #141923; }
+  tr.selected td { background: #1b283c; }
+  .v-null { color: #64748b; font-style: italic; }
   .v-true { color: #4ade80; }
   .v-false { color: #f87171; }
   .v-num { color: #fbbf24; }
   .v-uuid { color: #38bdf8; }
   .v-json { color: #c084fc; }
   .err { color: #f87171; padding: 14px; }
-  #toast { position: fixed; bottom: 16px; right: 16px; background: #222; color: #e5e5e5; border: 1px solid #3a3a3a; padding: 6px 12px; font-size: 12px; display: none; z-index: 40; }
+  #toast { position: fixed; bottom: 16px; right: 16px; background: #1e293b; color: #fff; border: 1px solid var(--border-hi); border-radius: 6px; padding: 6px 12px; font-size: 12px; display: none; z-index: 40; }
   #toast.show { display: block; }
   #cellModal { position: fixed; inset: 0; background: #000000aa; display: none; place-items: center; padding: 20px; z-index: 30; }
   #cellModal.open { display: grid; }
-  .modal-card { background: #111; border: 1px solid #333; max-width: 720px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; }
-  .modal-head { padding: 8px 12px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .modal-card { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 8px; max-width: 720px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-head { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .modal-actions { display: flex; gap: 6px; }
-  .modal-body { padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-all; color: #e5e5e5; }
+  .modal-body { padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-all; color: #e2e8f0; }
   @media (max-width: 720px) {
     .layout { flex-direction: column; }
-    aside { width: 100%; height: 170px; border-right: none; border-bottom: 1px solid #222; }
+    aside { width: 100%; height: 170px; border-right: none; border-bottom: 1px solid var(--border); }
   }
 </style>
 </head>
 <body>
 <header>
+  <span class="brand">__TITLE__</span>
   <div class="tabs" id="tabs">__TABS__</div>
   <button id="toggleSql">SQL</button>
   <button id="refresh">refresh</button>
   <div class="spacer"></div>
-  <a href="/portal" style="background:#161616;color:#aaa;border:1px solid #2a2a2a;padding:4px 10px;text-decoration:none;">portal</a>
   <span id="meta"></span>
+  <a class="nav" href="/portal">portal</a>
+  <a class="nav" href="/admin/logs/">logs</a>
+  <a class="nav" href="/admin">admin</a>
 </header>
 <div class="layout">
   <aside>
@@ -316,11 +331,18 @@ HTML_TEMPLATE = r"""<!doctype html>
       </div>
     </div>
     <div class="toolbar">
-      <span id="tableName">select a table</span>
-      <span style="color:#555">· right-click cell to copy</span>
+      <span id="tableName" style="color:#fff;font-weight:600">select a table</span>
+      <input id="rowFilter" type="text" placeholder="filter loaded rows...">
+      <span style="color:#64748b">right-click cell to copy</span>
       <div class="spacer"></div>
+      <select id="limitSel" title="Rows per page">
+        <option value="50" selected>50 rows</option>
+        <option value="100">100 rows</option>
+        <option value="200">200 rows</option>
+      </select>
       <button id="deleteBtn" class="danger" disabled>delete</button>
       <button id="copyJson" disabled>copy JSON</button>
+      <button id="exportCsv" disabled>CSV</button>
       <button id="prevBtn" disabled>prev</button>
       <span id="pageInfo"></span>
       <button id="nextBtn" disabled>next</button>
@@ -346,7 +368,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   let tables = [];
   let activeTable = '';
   let offset = 0;
-  const limit = 50;
+  let limit = 50;
   let total = 0;
   let sortCol = '';
   let sortDir = 'asc';
@@ -407,11 +429,13 @@ HTML_TEMPLATE = r"""<!doctype html>
     const n = selectedIdx.size;
     const delBtn = document.getElementById('deleteBtn');
     const copyBtn = document.getElementById('copyJson');
+    const csvBtn = document.getElementById('exportCsv');
     const canDelete = !!(activeTable && lastData.row_ids && lastData.row_ids.length && n > 0);
     delBtn.disabled = !canDelete;
     delBtn.textContent = n > 0 ? `delete (${n})` : 'delete';
     copyBtn.disabled = !lastData.rows.length;
     copyBtn.textContent = n > 0 ? `copy (${n})` : 'copy JSON';
+    if (csvBtn) csvBtn.disabled = !lastData.rows.length;
     const allChk = document.getElementById('selectAll');
     if (allChk) allChk.checked = lastData.rows.length > 0 && n === lastData.rows.length;
   }
@@ -459,6 +483,8 @@ HTML_TEMPLATE = r"""<!doctype html>
       return `<th data-col="${esc(c)}">${esc(c)}${arrow}</th>`;
     }).join('');
     const trs = rows.map((row, idx) => {
+      const rq = (document.getElementById('rowFilter')?.value || '').trim().toLowerCase();
+      if (rq && !row.some(v => v !== null && String(v).toLowerCase().includes(rq))) return '';
       const chkTd = selectable ? `<td class="chk"><input type="checkbox" class="row-chk" data-idx="${idx}"></td>` : '';
       const cells = row.map((v, i) => {
         const cls = cellClass(v);
@@ -562,6 +588,20 @@ HTML_TEMPLATE = r"""<!doctype html>
     if (item) { sortCol = ''; sortDir = 'asc'; openTable(item.dataset.t, 0); }
   };
   document.getElementById('tableFilter').oninput = renderTables;
+  document.getElementById('rowFilter').oninput = () => renderGrid(lastData.columns, lastData.rows, lastData.row_ids);
+  document.getElementById('limitSel').onchange = e => { limit = Number(e.target.value) || 50; if (activeTable) openTable(activeTable, 0); };
+  document.getElementById('exportCsv').onclick = () => {
+    const targetRows = selectedIdx.size ? [...selectedIdx].sort((a, b) => a - b).map(i => lastData.rows[i]) : lastData.rows;
+    if (!targetRows.length) return;
+    const csvCell = v => v === null ? '' : `"${String(v).replace(/"/g, '""')}"`;
+    const lines = [lastData.columns.map(csvCell).join(','), ...targetRows.map(r => r.map(csvCell).join(','))];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${db}-${activeTable || 'query'}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
   document.getElementById('refresh').onclick = loadTables;
   document.getElementById('prevBtn').onclick = () => openTable(activeTable, offset - limit);
   document.getElementById('nextBtn').onclick = () => openTable(activeTable, offset + limit);
